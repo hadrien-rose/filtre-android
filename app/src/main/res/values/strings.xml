@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Filtre</string>
+    <string name="intro">À chaque photo prise, une copie filtrée est créée dans Pictures/Filtré. L\'original ne change pas. Tout se fait sur le téléphone.</string>
+    <string name="toggle">Filtrer automatiquement</string>
+    <string name="status_on">Actif : les prochaines photos auront leur copie filtrée.</string>
+    <string name="status_off">En pause : aucune copie n\'est créée.</string>
+    <string name="need_perm">Filtre doit pouvoir lire tes photos (« Autoriser tout »).</string>
+    <string name="need_preset">Ajoute d\'abord un preset (fichier .xmp de Lightroom).</string>
+    <string name="perm_settings">L\'accès aux photos a été refusé. Ouvre les réglages de l\'app → Autorisations → Photos et vidéos → « Toujours tout autoriser ».</string>
+    <string name="open_settings">Ouvrir les réglages</string>
+    <string name="presets_title">Presets</string>
+    <string name="presets_hint">Appliqués dans l\'ordre, comme dans Lightroom : un preset ne change que les réglages qu\'il contient.</string>
+    <string name="add_preset">Ajouter un preset (.xmp)</string>
+    <string name="remove_q">Retirer « %1$s » ?</string>
+    <string name="remove">Retirer</string>
+    <string name="cancel">Annuler</string>
+    <string name="try_title">Essayer</string>
+    <string name="try_latest">Filtrer la dernière photo</string>
+    <string name="working">Filtrage en cours…</string>
+    <string name="try_ok">Copie filtrée enregistrée dans Pictures/Filtré.</string>
+    <string name="try_failed">Échec : voir le journal.</string>
+    <string name="log_title">Dernières copies</string>
+    <string name="log_empty">Aucune pour l\'instant.</string>
+    <string name="version">Filtre %1$s · moteur LightCraft</string>
+    <string name="sc_update">Mise à jour</string>
+    <string name="check_updates">Vérifier les mises à jour</string>
+    <string name="later">Plus tard</string>
+    <string name="checking">Recherche d\'une mise à jour…</string>
+    <string name="check_failed">Impossible de vérifier : %1$s</string>
+    <string name="up_to_date">Filtre est à jour (%1$s).</string>
+    <string name="upd_title">Nouvelle version %1$s</string>
+    <string name="upd_installed">Installée : %1$s</string>
+    <string name="upd_go">Mettre à jour</string>
+    <string name="upd_running">Téléchargement de la mise à jour…</string>
+    <string name="upd_confirm">Vérifiée (empreinte et signature). Confirme l\'installation sur l\'écran d\'Android.</string>
+    <string name="upd_refused">Mise à jour impossible : %1$s</string>
+    <string name="unknown_title">Une autorisation d\'abord</string>
+    <string name="unknown_body">Android demande d\'autoriser Filtre à installer ses mises à jour (« Sources inconnues »). Active-la, puis relance la mise à jour.</string>
+    <string name="unknown_open">Ouvrir le réglage</string>
+</resources>

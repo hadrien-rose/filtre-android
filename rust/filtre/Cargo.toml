@@ -1,0 +1,15 @@
+[package]
+name = "filtre"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Applique un preset (XMP, .lcpreset) à une photo et écrit la copie : filtre <photo> <preset> <sortie> [qualité]"
+
+[[bin]]
+name = "filtre"
+path = "src/main.rs"
+
+[dependencies]
+lightcraft-engine = { workspace = true }
+serde_json = { workspace = true }
