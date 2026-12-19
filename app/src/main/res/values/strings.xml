@@ -44,4 +44,10 @@
     <string name="retouche_hint">LightCraft s\'ouvre sur l\'original de ta dernière photo : applique ton preset (Presets › Yours), ajuste, puis enregistre : c\'est une nouvelle photo. Astuce : appui long sur l\'icône Filtre → « Retoucher », que tu peux glisser sur l\'écran d\'accueil.</string>
     <string name="retouche_none">Aucune photo dans l\'appareil photo (ou accès aux photos refusé).</string>
     <string name="retouche_no_app">LightCraft n\'est pas installé.</string>
+    <string name="raw_title">RAW</string>
+    <string name="raw_toggle">Supprimer les RAW de plus de 30 jours</string>
+    <string name="raw_hint">Une fois par jour, les fichiers RAW (.dng) de l\'appareil photo de plus de 30 jours vont à la corbeille du téléphone (récupérables un temps). Les JPEG ne sont jamais touchés.</string>
+    <string name="raw_need_perm">Android demande « Accès à tous les fichiers » pour mettre les RAW à la corbeille sans te demander à chaque fois. Active-le pour Filtre, puis reviens.</string>
+    <string name="raw_now">Faire le ménage maintenant</string>
+    <string name="raw_done">%1$d RAW mis à la corbeille.</string>
 </resources>

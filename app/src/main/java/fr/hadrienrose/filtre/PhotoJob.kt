@@ -29,6 +29,18 @@ class PhotoJob : JobService() {
 
     companion object {
         private const val ID = 4242
+        private const val RAW_ID = 4243
+
+        /** Le ménage des RAW : une fois par jour, quand le téléphone est inactif. */
+        fun scheduleRaw(ctx: Context) {
+            val js = ctx.getSystemService(JobScheduler::class.java)
+            if (!Filtre.rawCleanupOn(ctx)) { js.cancel(RAW_ID); return }
+            if (js.getPendingJob(RAW_ID) != null) return
+            js.schedule(
+                JobInfo.Builder(RAW_ID, ComponentName(ctx, RawJob::class.java))
+                    .setPeriodic(24 * 3600 * 1000L).setRequiresDeviceIdle(true).setPersisted(true).build()
+            )
+        }
 
         fun schedule(ctx: Context) {
             val js = ctx.getSystemService(JobScheduler::class.java)
@@ -43,9 +55,22 @@ class PhotoJob : JobService() {
     }
 }
 
+/** Le ménage quotidien des RAW. */
+class RawJob : JobService() {
+    override fun onStartJob(params: JobParameters): Boolean {
+        Thread {
+            try { Filtre.cleanupRaws(applicationContext) } catch (_: Exception) { }
+            jobFinished(params, false)
+        }.start()
+        return true
+    }
+
+    override fun onStopJob(params: JobParameters): Boolean = true
+}
+
 /** Reposer le déclencheur au démarrage du téléphone et après une mise à jour de l'app. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) PhotoJob.schedule(ctx)
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) { PhotoJob.schedule(ctx); PhotoJob.scheduleRaw(ctx) }
     }
 }

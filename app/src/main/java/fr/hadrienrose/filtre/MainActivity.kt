@@ -34,6 +34,7 @@ class MainActivity : Activity() {
     private lateinit var toggle: Switch
     private lateinit var presetBox: LinearLayout
     private lateinit var logView: TextView
+    private lateinit var rawToggle: Switch
 
     companion object {
         private const val PICK = 1
@@ -80,6 +81,15 @@ class MainActivity : Activity() {
         root.addView(button(getString(R.string.retouche_button)) { startActivity(Intent(this, RetoucheActivity::class.java)) })
         root.addView(text(getString(R.string.retouche_hint), 13f, MUTED))
 
+        root.addView(text(getString(R.string.raw_title), 18f, bold = true).apply { setPadding(0, dp(18), 0, dp(4)) })
+        rawToggle = Switch(this).apply {
+            text = getString(R.string.raw_toggle); textSize = 16f; setTextColor(INK); setPadding(0, dp(10), 0, dp(10))
+            setOnCheckedChangeListener { _, on -> if (on != Filtre.rawCleanupOn(this@MainActivity)) setRaw(on) }
+        }
+        root.addView(rawToggle)
+        root.addView(text(getString(R.string.raw_hint), 13f, MUTED))
+        root.addView(button(getString(R.string.raw_now)) { rawNow() })
+
         root.addView(text(getString(R.string.log_title), 18f, bold = true).apply { setPadding(0, dp(18), 0, dp(4)) })
         logView = text("", 13f, MUTED).apply { typeface = Typeface.MONOSPACE }
         root.addView(logView)
@@ -100,6 +110,7 @@ class MainActivity : Activity() {
         super.onResume()
         refresh()
         PhotoJob.schedule(this)
+        PhotoJob.scheduleRaw(this)
     }
 
     private fun hasPhotos() = checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED
@@ -126,6 +137,7 @@ class MainActivity : Activity() {
             })
             presetBox.addView(row)
         }
+        rawToggle.isChecked = Filtre.rawCleanupOn(this) && Filtre.canManageFiles()
         val log = Filtre.log(this)
         logView.text = if (log.isEmpty()) getString(R.string.log_empty) else log.joinToString("\n")
     }
@@ -136,6 +148,30 @@ class MainActivity : Activity() {
         Filtre.setOn(this, on)
         PhotoJob.schedule(this)
         refresh()
+    }
+
+    private fun setRaw(on: Boolean) {
+        if (on && !Filtre.canManageFiles()) {
+            rawToggle.isChecked = false
+            Filtre.setRawCleanup(this, true) // repris au retour du réglage
+            AlertDialog.Builder(this).setMessage(R.string.raw_need_perm)
+                .setPositiveButton(R.string.open_settings) { _, _ ->
+                    startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")))
+                }
+                .setNegativeButton(R.string.cancel) { _, _ -> Filtre.setRawCleanup(this, false) }.show()
+            return
+        }
+        Filtre.setRawCleanup(this, on)
+        PhotoJob.scheduleRaw(this)
+        if (on) rawNow() else refresh()
+    }
+
+    private fun rawNow() {
+        if (!Filtre.rawCleanupOn(this) || !Filtre.canManageFiles()) { setRaw(true); return }
+        Thread {
+            val n = try { Filtre.cleanupRaws(this) } catch (_: Exception) { 0 }
+            main.post { refresh(); Toast.makeText(this, getString(R.string.raw_done, n), Toast.LENGTH_LONG).show() }
+        }.start()
     }
 
     private fun askPhotos() {

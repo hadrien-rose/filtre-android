@@ -89,6 +89,50 @@ object Filtre {
         Log.i(TAG, line)
     }
 
+    // ---------- le ménage des RAW ----------
+
+    const val RAW_DAYS = 30
+    private const val K_RAW = "raw_cleanup"
+
+    fun rawCleanupOn(ctx: Context) = prefs(ctx).getBoolean(K_RAW, false)
+    fun setRawCleanup(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean(K_RAW, on).apply()
+
+    /** « Accès à tous les fichiers » : sans lui, Android demanderait une confirmation à chaque suppression. */
+    fun canManageFiles(): Boolean = android.os.Environment.isExternalStorageManager()
+
+    /**
+     * Met à la corbeille du téléphone les RAW (DNG) de DCIM/Camera de plus de [RAW_DAYS] jours ; les JPEG ne sont jamais
+     * touchés. Corbeille d'abord (récupérable), suppression seulement si Android refuse la corbeille. Rend le nombre.
+     */
+    fun cleanupRaws(ctx: Context): Int = synchronized(lock) {
+        if (!rawCleanupOn(ctx) || !canManageFiles()) return 0
+        val cr = ctx.contentResolver
+        val cols = arrayOf(
+            MediaStore.Images.Media._ID, MediaStore.Images.Media.DISPLAY_NAME, MediaStore.Images.Media.RELATIVE_PATH,
+            MediaStore.Images.Media.MIME_TYPE, MediaStore.Images.Media.DATE_TAKEN, MediaStore.Images.Media.DATE_ADDED,
+            MediaStore.Images.Media.SIZE,
+        )
+        val now = System.currentTimeMillis()
+        val old = mutableListOf<Pair<Long, Long>>()
+        cr.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cols, "${MediaStore.Images.Media.RELATIVE_PATH} LIKE ?", arrayOf("DCIM/Camera/%"), null)?.use { c ->
+            while (c.moveToNext()) {
+                if (!Rules.isCameraRaw(c.getString(2), c.getString(3), c.getString(1))) continue
+                if (!Rules.isOlderThan(c.getLong(4), c.getLong(5), now, prefs(ctx).getInt("raw_days", RAW_DAYS))) continue
+                old += c.getLong(0) to c.getLong(6)
+            }
+        }
+        var n = 0; var bytes = 0L
+        for ((id, size) in old) {
+            val uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
+            val ok = try {
+                cr.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_TRASHED, 1) }, null, null) > 0
+            } catch (_: Exception) { false } || try { cr.delete(uri, null, null) > 0 } catch (_: Exception) { false }
+            if (ok) { n++; bytes += size }
+        }
+        if (n > 0) addLog(ctx, "$n RAW de plus de $RAW_DAYS jours mis à la corbeille (${bytes / 1_000_000} Mo)")
+        n
+    }
+
     // ---------- le traitement ----------
 
     private data class Photo(val id: Long, val name: String, val dateAdded: Long, val dateTaken: Long)

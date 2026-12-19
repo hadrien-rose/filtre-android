@@ -26,6 +26,20 @@ object Rules {
         return !name.substringBeforeLast('.').endsWith(SUFFIX)
     }
 
+    /** Un RAW de l'appareil photo (DNG dans DCIM/Camera, ou un sous-dossier comme DCIM/Camera/raw). */
+    fun isCameraRaw(relativePath: String?, mime: String?, name: String?): Boolean {
+        if (relativePath == null || name == null) return false
+        val rp = relativePath.trimEnd('/') + "/"
+        if (!rp.startsWith("DCIM/Camera/", ignoreCase = true)) return false
+        return mime.equals("image/x-adobe-dng", ignoreCase = true) || name.endsWith(".dng", ignoreCase = true)
+    }
+
+    /** Plus vieux que [days] jours (date de prise de vue, ou d'ajout sans elle) ? */
+    fun isOlderThan(takenMs: Long, addedSec: Long, nowMs: Long, days: Int): Boolean {
+        val t = if (takenMs > 0) takenMs else addedSec * 1000
+        return t > 0 && nowMs - t > days * DAY_MS
+    }
+
     /** Le nom de la copie : le même que l'original, plus le suffixe, toujours en .jpg. */
     fun outputName(name: String): String {
         val base = name.substringBeforeLast('.', name).replace('/', '_')
