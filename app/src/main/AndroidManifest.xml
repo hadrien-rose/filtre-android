@@ -11,6 +11,7 @@
 
     <!-- « Retoucher » ouvre LightCraft : Android ne le laisse voir que s'il est déclaré ici -->
     <queries>
+        <package android:name="fr.hadrienrose.lightcraft" />
         <package android:name="io.github.artcraftandroid.lightcraft" />
     </queries>
 

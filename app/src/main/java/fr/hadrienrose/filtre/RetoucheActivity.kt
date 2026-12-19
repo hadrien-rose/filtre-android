@@ -12,7 +12,8 @@ import android.widget.Toast
  */
 class RetoucheActivity : Activity() {
     companion object {
-        const val LIGHTCRAFT = "io.github.artcraftandroid.lightcraft"
+        /** Sa version de LightCraft d'abord (hadrien-rose/lightcraft-android), sinon l'originale. */
+        val LIGHTCRAFTS = listOf("fr.hadrienrose.lightcraft", "io.github.artcraftandroid.lightcraft")
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -22,11 +23,12 @@ class RetoucheActivity : Activity() {
             Toast.makeText(this, R.string.retouche_none, Toast.LENGTH_LONG).show()
             startActivity(Intent(this, MainActivity::class.java))
         } else {
-            val edit = Intent(Intent.ACTION_EDIT).setDataAndType(uri, "image/jpeg").setPackage(LIGHTCRAFT)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-            try { startActivity(edit) } catch (_: ActivityNotFoundException) {
-                Toast.makeText(this, R.string.retouche_no_app, Toast.LENGTH_LONG).show()
+            val opened = LIGHTCRAFTS.any { pkg ->
+                val edit = Intent(Intent.ACTION_EDIT).setDataAndType(uri, "image/jpeg").setPackage(pkg)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                try { startActivity(edit); true } catch (_: ActivityNotFoundException) { false }
             }
+            if (!opened) Toast.makeText(this, R.string.retouche_no_app, Toast.LENGTH_LONG).show()
         }
         finish()
     }
