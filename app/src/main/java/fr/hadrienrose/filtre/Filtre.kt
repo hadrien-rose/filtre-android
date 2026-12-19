@@ -117,10 +117,21 @@ object Filtre {
         return (0 until arr.length()).map { arr.optLong(it) }.toMutableList()
     }
 
-    private fun markDone(ctx: Context, id: Long) {
-        val l = Rules.trimDone(done(ctx) + id)
-        prefs(ctx).edit().putString(K_DONE, JSONArray(l).toString()).apply()
+    /** Réserve la photo AVANT de la traiter (écrit tout de suite) : deux passages qui se chevauchent n'en font qu'une copie. */
+    private fun claim(ctx: Context, id: Long): Boolean {
+        val d = done(ctx)
+        if (id in d) return false
+        prefs(ctx).edit().putString(K_DONE, JSONArray(Rules.trimDone(d + id)).toString()).commit()
+        return true
     }
+
+    /** La copie existe-t-elle déjà dans Pictures/Filtré ? */
+    private fun copyExists(ctx: Context, name: String): Boolean =
+        ctx.contentResolver.query(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.Images.Media._ID),
+            "${MediaStore.Images.Media.DISPLAY_NAME} = ? AND ${MediaStore.Images.Media.RELATIVE_PATH} = ?",
+            arrayOf(name, Rules.OUT_DIR), null,
+        )?.use { it.count > 0 } ?: false
 
     /** Filtre les nouvelles photos (depuis l'activation). Rend le nombre de copies faites. */
     fun processNew(ctx: Context): Int = synchronized(lock) {
@@ -129,13 +140,19 @@ object Filtre {
         val done = done(ctx).toSet()
         val todo = recentPhotos(ctx, since, 50).filter { Rules.isNew(it.dateAdded, since, it.id, done) }.reversed()
         var n = 0
-        for (p in todo) { if (process(ctx, p)) n++ }
+        for (p in todo) {
+            if (!claim(ctx, p.id)) continue
+            if (copyExists(ctx, Rules.outputName(p.name))) continue
+            if (process(ctx, p)) n++
+        }
         n
     }
 
     /** « Filtrer la dernière photo » : la plus récente de l'appareil photo, même déjà faite, même avant l'activation. */
     fun processLatest(ctx: Context): Boolean = synchronized(lock) {
         val p = recentPhotos(ctx, 0, 1).firstOrNull() ?: run { addLog(ctx, "aucune photo dans DCIM/Camera"); return false }
+        claim(ctx, p.id)
+        if (copyExists(ctx, Rules.outputName(p.name))) { addLog(ctx, "${p.name} : la copie existe déjà dans Filtré"); return true }
         process(ctx, p)
     }
 
@@ -152,12 +169,10 @@ object Filtre {
             val r = run(ctx, input, output, presets.map { it.first })
             if (!output.isFile || output.length() == 0L) throw IllegalStateException(r)
             val uri = save(ctx, output, Rules.outputName(p.name), p.dateTaken)
-            markDone(ctx, p.id)
             addLog(ctx, "${p.name} → Filtré (${(System.currentTimeMillis() - t0) / 100 / 10.0} s)")
             Log.i(TAG, "copie $uri")
             return true
         } catch (e: Exception) {
-            markDone(ctx, p.id) // pas de boucle sur une photo que le moteur refuse
             addLog(ctx, "${p.name} : échec — ${(e.message ?: e.javaClass.simpleName).take(160)}")
             return false
         } finally {
