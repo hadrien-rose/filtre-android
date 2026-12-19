@@ -77,6 +77,8 @@ class MainActivity : Activity() {
 
         root.addView(text(getString(R.string.try_title), 18f, bold = true).apply { setPadding(0, dp(18), 0, dp(4)) })
         root.addView(button(getString(R.string.try_latest)) { tryLatest() })
+        root.addView(button(getString(R.string.retouche_button)) { startActivity(Intent(this, RetoucheActivity::class.java)) })
+        root.addView(text(getString(R.string.retouche_hint), 13f, MUTED))
 
         root.addView(text(getString(R.string.log_title), 18f, bold = true).apply { setPadding(0, dp(18), 0, dp(4)) })
         logView = text("", 13f, MUTED).apply { typeface = Typeface.MONOSPACE }

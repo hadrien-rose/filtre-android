@@ -38,4 +38,10 @@
     <string name="unknown_title">Une autorisation d\'abord</string>
     <string name="unknown_body">Android demande d\'autoriser Filtre à installer ses mises à jour (« Sources inconnues »). Active-la, puis relance la mise à jour.</string>
     <string name="unknown_open">Ouvrir le réglage</string>
+    <string name="sc_retouche">Retoucher</string>
+    <string name="retouche_long">Retoucher la dernière photo</string>
+    <string name="retouche_button">Retoucher la dernière photo dans LightCraft</string>
+    <string name="retouche_hint">LightCraft s\'ouvre sur l\'original de ta dernière photo : applique ton preset (Presets › Yours), ajuste, puis enregistre : c\'est une nouvelle photo. Astuce : appui long sur l\'icône Filtre → « Retoucher », que tu peux glisser sur l\'écran d\'accueil.</string>
+    <string name="retouche_none">Aucune photo dans l\'appareil photo (ou accès aux photos refusé).</string>
+    <string name="retouche_no_app">LightCraft n\'est pas installé.</string>
 </resources>

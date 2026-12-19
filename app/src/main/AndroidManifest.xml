@@ -9,6 +9,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- « Retoucher » ouvre LightCraft : Android ne le laisse voir que s'il est déclaré ici -->
+    <queries>
+        <package android:name="io.github.artcraftandroid.lightcraft" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:extractNativeLibs="true"
@@ -29,6 +34,14 @@
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
+
+        <activity
+            android:name=".RetoucheActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <service
             android:name=".PhotoJob"

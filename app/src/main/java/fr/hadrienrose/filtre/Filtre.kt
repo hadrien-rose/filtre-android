@@ -148,6 +148,10 @@ object Filtre {
         n
     }
 
+    /** L'original de la dernière photo de l'appareil photo (pour « Retoucher » dans LightCraft). */
+    fun latestPhotoUri(ctx: Context): Uri? =
+        recentPhotos(ctx, 0, 1).firstOrNull()?.let { ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, it.id) }
+
     /** « Filtrer la dernière photo » : la plus récente de l'appareil photo, même déjà faite, même avant l'activation. */
     fun processLatest(ctx: Context): Boolean = synchronized(lock) {
         val p = recentPhotos(ctx, 0, 1).firstOrNull() ?: run { addLog(ctx, "aucune photo dans DCIM/Camera"); return false }
